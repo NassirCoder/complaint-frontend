@@ -1,0 +1,124 @@
+<div class="page-container">
+    <!-- Header -->
+    <div class="page-header animate-fade-in">
+        <div class="header-content">
+            <h1 class="page-title">
+                <span class="title-icon">📋</span>
+                My Complaints
+            </h1>
+            <a routerLink="/citizen/submit-complaint" class="btn btn-primary">
+                <span>New Complaint</span>
+                <span>+</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid animate-fade-in-up delay-100">
+        <div class="stat-card">
+            <div class="stat-icon pending">⏳</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon progress">🔧</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().inProgress }}</span>
+                <span class="stat-label">In Progress</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon resolved">✅</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().resolved }}</span>
+                <span class="stat-label">Resolved</span>
+            </div>
+        </div>
+        <div class="stat-card total">
+            <div class="stat-icon total">📊</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().total }}</span>
+                <span class="stat-label">Total</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs animate-fade-in-up delay-200">
+        @for (filter of filters; track filter.value) {
+        <button type="button" class="filter-tab" [class.active]="activeFilter() === filter.value"
+            (click)="setFilter(filter.value)">
+            <span class="filter-icon">{{ filter.icon }}</span>
+            <span class="filter-label">{{ filter.label }}</span>
+        </button>
+        }
+    </div>
+
+    <!-- Complaints List -->
+    <div class="complaints-section animate-fade-in-up delay-300">
+        @if (isLoading()) {
+        <div class="loading-container">
+            <app-loading-spinner message="Loading your complaints..."></app-loading-spinner>
+        </div>
+        } @else if (filteredComplaints.length === 0) {
+        <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <h3>No complaints found</h3>
+            <p>You haven't submitted any complaints yet, or no complaints match your filter.</p>
+            <a routerLink="/citizen/submit-complaint" class="btn btn-primary">
+                Submit Your First Complaint
+            </a>
+        </div>
+        } @else {
+        <div class="complaints-list">
+            @for (complaint of filteredComplaints; track complaint.id; let i = $index) {
+            <div class="complaint-card card" [style.animation-delay]="(i * 50) + 'ms'">
+                <div class="complaint-header">
+                    <div class="complaint-category">
+                        <span class="category-icon">{{ categoryIcons[complaint.category] }}</span>
+                    </div>
+                    <div class="complaint-meta">
+                        <span class="tracking-number">#{{ complaint.trackingNumber }}</span>
+                        <span class="complaint-date">{{ getTimeAgo(complaint.createdAt) }}</span>
+                    </div>
+                    <span class="badge" [class]="complaint.status | status:'class'">
+                        {{ complaint.status | status:'label' }}
+                    </span>
+                </div>
+
+                <div class="complaint-body">
+                    <h3 class="complaint-title">{{ complaint.title }}</h3>
+                    <p class="complaint-description">{{ complaint.description | slice:0:150 }}...</p>
+                    <div class="complaint-location">
+                        <span class="location-icon">📍</span>
+                        <span>{{ complaint.location }}</span>
+                    </div>
+                </div>
+
+                <div class="complaint-footer">
+                    @if (complaint.assignedTechnician) {
+                    <div class="technician-info">
+                        <span class="tech-avatar">👷</span>
+                        <span class="tech-name">{{ complaint.assignedTechnician.firstName }}</span>
+                    </div>
+                    }
+                    <div class="complaint-actions">
+                        <a [routerLink]="['/citizen/track']" [queryParams]="{id: complaint.trackingNumber}"
+                            class="btn btn-ghost btn-sm">
+                            Track
+                        </a>
+                        @if (complaint.status === 'RESOLVED') {
+                        <a [routerLink]="['/citizen/rate', complaint.id]" class="btn btn-accent btn-sm">
+                            Rate Service
+                        </a>
+                        }
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+        }
+    </div>
+</div>

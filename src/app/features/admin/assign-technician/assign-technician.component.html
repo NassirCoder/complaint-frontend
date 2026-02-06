@@ -1,0 +1,68 @@
+<div class="assign-page">
+    @if (isLoading()) {
+    <div class="loading-container">
+        <app-loading-spinner message="Loading..."></app-loading-spinner>
+    </div>
+    } @else {
+    <!-- Header -->
+    <div class="page-header animate-fade-in">
+        <a routerLink="/admin/complaints" class="back-link">← Back to Complaints</a>
+        <h1 class="page-title">
+            <span class="title-icon">👷</span>
+            Assign Technician
+        </h1>
+    </div>
+
+    <!-- Complaint Summary -->
+    @if (complaint(); as c) {
+    <div class="complaint-summary card animate-fade-in-up delay-100">
+        <div class="summary-header">
+            <span class="tracking">#{{ c.trackingNumber }}</span>
+            <span class="category">{{ c.category }}</span>
+        </div>
+        <h3 class="summary-title">{{ c.title }}</h3>
+        <p class="summary-location">📍 {{ c.location }}</p>
+    </div>
+    }
+
+    <!-- Technicians List -->
+    <div class="technicians-section animate-fade-in-up delay-200">
+        <h2 class="section-title">Select Technician</h2>
+        <div class="technicians-list">
+            @for (tech of technicians(); track tech.id) {
+            <button type="button" class="technician-card" [class.selected]="selectedTechnician() === tech.id"
+                (click)="selectTechnician(tech.id)">
+                <div class="tech-avatar">
+                    <span>👷</span>
+                </div>
+                <div class="tech-info">
+                    <span class="tech-name">{{ tech.firstName }} {{ tech.lastName }}</span>
+                    <span class="tech-email">{{ tech.email }}</span>
+                    <div class="tech-stats">
+                        <span class="tech-rating">{{ getRatingStars(tech.rating) }} {{ tech.rating }}</span>
+                        <span class="tech-tasks">{{ tech.activeTasks }} active tasks</span>
+                    </div>
+                </div>
+                <div class="tech-check">
+                    @if (selectedTechnician() === tech.id) { ✓ }
+                </div>
+            </button>
+            }
+        </div>
+    </div>
+
+    <!-- Action Button -->
+    <div class="action-section animate-fade-in-up delay-300">
+        <button class="btn btn-primary btn-lg w-full" [disabled]="!selectedTechnician() || isAssigning()"
+            (click)="assignTask()">
+            @if (isAssigning()) {
+            <span class="btn-spinner"></span>
+            <span>Assigning...</span>
+            } @else {
+            <span>Assign Technician</span>
+            <span>→</span>
+            }
+        </button>
+    </div>
+    }
+</div>

@@ -1,0 +1,128 @@
+<div class="auth-page">
+    <!-- Animated Background -->
+    <div class="auth-background">
+        <div class="bg-gradient"></div>
+        <div class="bg-grid"></div>
+        <div class="electric-lines">
+            <div class="line line-1"></div>
+            <div class="line line-2"></div>
+            <div class="line line-3"></div>
+        </div>
+    </div>
+
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-branding animate-fade-in">
+            <div class="brand-icon">⚡</div>
+            <h1 class="brand-title">PowerTrack</h1>
+            <p class="brand-tagline">Electricity Complaint Management System</p>
+
+            <div class="features-list">
+                <div class="feature-item">
+                    <span class="feature-icon">📝</span>
+                    <div>
+                        <h4>Submit Complaints</h4>
+                        <p>Report electricity issues quickly and easily</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔍</span>
+                    <div>
+                        <h4>Track Progress</h4>
+                        <p>Monitor your complaints in real-time</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <div>
+                        <h4>Fast Resolution</h4>
+                        <p>Get faster solutions from qualified technicians</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Form -->
+        <div class="auth-form-container animate-fade-in-up delay-200">
+            <div class="auth-card card">
+                <div class="auth-header">
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to your account to continue</p>
+                </div>
+
+                <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="email" formControlName="email" class="form-input"
+                                [class.error]="emailControl?.invalid && emailControl?.touched"
+                                placeholder="Enter your email" autocomplete="email" />
+                        </div>
+                        @if (emailControl?.invalid && emailControl?.touched) {
+                        <span class="form-error">
+                            @if (emailControl?.errors?.['required']) {
+                            Email is required
+                            } @else if (emailControl?.errors?.['email']) {
+                            Please enter a valid email address
+                            }
+                        </span>
+                        }
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input [type]="showPassword() ? 'text' : 'password'" id="password"
+                                formControlName="password" class="form-input"
+                                [class.error]="passwordControl?.invalid && passwordControl?.touched"
+                                placeholder="Enter your password" autocomplete="current-password" />
+                            <button type="button" class="toggle-password" (click)="togglePasswordVisibility()"
+                                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                                {{ showPassword() ? '🙈' : '👁️' }}
+                            </button>
+                        </div>
+                        @if (passwordControl?.invalid && passwordControl?.touched) {
+                        <span class="form-error">
+                            @if (passwordControl?.errors?.['required']) {
+                            Password is required
+                            } @else if (passwordControl?.errors?.['minlength']) {
+                            Password must be at least 6 characters
+                            }
+                        </span>
+                        }
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="form-options">
+                        <label class="form-check">
+                            <input type="checkbox" formControlName="rememberMe" class="form-check-input" />
+                            <span class="form-check-label">Remember me</span>
+                        </label>
+                        <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-lg w-full" [disabled]="isLoading()">
+                        @if (isLoading()) {
+                        <span class="btn-spinner"></span>
+                        <span>Signing in...</span>
+                        } @else {
+                        <span>Sign In</span>
+                        <span>→</span>
+                        }
+                    </button>
+                </form>
+
+                <!-- Register Link -->
+                <div class="auth-footer">
+                    <p>Don't have an account?</p>
+                    <a routerLink="/register" class="register-link">Create an account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,163 @@
+<div class="page-container">
+    @if (!isSubmitted()) {
+    <!-- Form State -->
+    <div class="page-header animate-fade-in">
+        <h1 class="page-title">
+            <span class="title-icon">📝</span>
+            Report an Issue
+        </h1>
+        <p class="page-subtitle">Submit a new electricity complaint and we'll work to resolve it quickly</p>
+    </div>
+
+    <form [formGroup]="complaintForm" (ngSubmit)="onSubmit()" class="complaint-form animate-fade-in-up delay-200">
+        <!-- Category Selection -->
+        <div class="form-section">
+            <h3 class="section-title">What type of issue are you experiencing?</h3>
+            <div class="category-grid">
+                @for (cat of categories; track cat.value) {
+                <button type="button" class="category-card" [class.selected]="selectedCategory() === cat.value"
+                    (click)="selectCategory(cat.value)">
+                    <span class="category-icon">{{ cat.icon }}</span>
+                    <span class="category-label">{{ cat.label }}</span>
+                </button>
+                }
+            </div>
+        </div>
+
+        <!-- Complaint Details -->
+        <div class="form-section card">
+            <h3 class="section-title">Complaint Details</h3>
+
+            <!-- Title -->
+            <div class="form-group">
+                <label for="title" class="form-label">Title</label>
+                <input type="text" id="title" formControlName="title" class="form-input"
+                    [class.error]="titleControl?.invalid && titleControl?.touched"
+                    placeholder="Brief summary of the issue (e.g., 'Power outage in Kinondoni area')" />
+                @if (titleControl?.invalid && titleControl?.touched) {
+                <span class="form-error">
+                    @if (titleControl?.errors?.['required']) {
+                    Title is required
+                    } @else if (titleControl?.errors?.['minlength']) {
+                    Title must be at least 10 characters
+                    } @else if (titleControl?.errors?.['maxlength']) {
+                    Title must not exceed 100 characters
+                    }
+                </span>
+                }
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" formControlName="description" class="form-textarea"
+                    [class.error]="descriptionControl?.invalid && descriptionControl?.touched"
+                    placeholder="Please provide detailed information about the problem. Include when it started, how it affects you, and any other relevant details..."
+                    rows="5"></textarea>
+                <div class="textarea-footer">
+                    <span class="char-count" [class.limit]="descriptionLength > 900">
+                        {{ descriptionLength }}/1000
+                    </span>
+                </div>
+                @if (descriptionControl?.invalid && descriptionControl?.touched) {
+                <span class="form-error">
+                    @if (descriptionControl?.errors?.['required']) {
+                    Description is required
+                    } @else if (descriptionControl?.errors?.['minlength']) {
+                    Please provide at least 30 characters of description
+                    }
+                </span>
+                }
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+                <label for="location" class="form-label">
+                    <span>Location</span>
+                    <span class="label-icon">📍</span>
+                </label>
+                <input type="text" id="location" formControlName="location" class="form-input"
+                    [class.error]="locationControl?.invalid && locationControl?.touched"
+                    placeholder="Street address, neighborhood, or landmark (e.g., 'Mwenge, Near Bus Stand')" />
+                @if (locationControl?.invalid && locationControl?.touched) {
+                <span class="form-error">
+                    @if (locationControl?.errors?.['required']) {
+                    Location is required
+                    } @else if (locationControl?.errors?.['minlength']) {
+                    Please provide a more detailed location
+                    }
+                </span>
+                }
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group">
+                <label class="form-label">
+                    <span>Photos</span>
+                    <span class="optional">(Optional - Max 5 images)</span>
+                </label>
+
+                <div class="image-upload-area">
+                    <input type="file" id="images" accept="image/*" multiple (change)="onFileSelect($event)"
+                        class="file-input" />
+                    <label for="images" class="upload-label">
+                        <span class="upload-icon">📷</span>
+                        <span class="upload-text">Click to upload or drag and drop</span>
+                        <span class="upload-hint">PNG, JPG, JPEG up to 5MB each</span>
+                    </label>
+                </div>
+
+                @if (imagePreviews().length > 0) {
+                <div class="image-previews">
+                    @for (preview of imagePreviews(); track $index) {
+                    <div class="preview-item">
+                        <img [src]="preview" alt="Preview" />
+                        <button type="button" class="remove-btn" (click)="removeImage($index)">×</button>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg submit-btn"
+                [disabled]="isLoading() || complaintForm.invalid || !selectedCategory()">
+                @if (isLoading()) {
+                <span class="btn-spinner"></span>
+                <span>Submitting...</span>
+                } @else {
+                <span>Submit Complaint</span>
+                <span>⚡</span>
+                }
+            </button>
+        </div>
+    </form>
+    } @else {
+    <!-- Success State -->
+    <div class="success-container animate-scale-in">
+        <div class="success-card card">
+            <div class="success-icon">✅</div>
+            <h2 class="success-title">Complaint Submitted Successfully!</h2>
+            <p class="success-message">Your complaint has been registered and our team will review it shortly.</p>
+
+            <div class="tracking-box">
+                <span class="tracking-label">Your Tracking Number</span>
+                <span class="tracking-number">{{ trackingNumber() }}</span>
+                <p class="tracking-hint">Save this number to track your complaint status</p>
+            </div>
+
+            <div class="success-actions">
+                <a routerLink="/citizen/track" [queryParams]="{id: trackingNumber()}" class="btn btn-primary">
+                    <span>Track Complaint</span>
+                    <span>🔍</span>
+                </a>
+                <button type="button" class="btn btn-ghost" (click)="submitAnother()">
+                    Submit Another
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

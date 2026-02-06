@@ -1,0 +1,147 @@
+<div class="admin-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header animate-fade-in">
+        <div class="header-left">
+            <h1 class="page-title">
+                <span class="title-icon">📊</span>
+                Admin Dashboard
+            </h1>
+            <p class="page-subtitle">Manage and monitor all electricity complaints</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-ghost">
+                <span>📥</span>
+                <span>Export</span>
+            </button>
+            <button class="btn btn-primary">
+                <span>🔄</span>
+                <span>Refresh</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-row animate-fade-in-up delay-100">
+        <div class="stat-card stat-pending">
+            <div class="stat-content">
+                <span class="stat-value">{{ stats().pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-icon">⏳</div>
+            <div class="stat-trend up">+12% this week</div>
+        </div>
+        <div class="stat-card stat-progress">
+            <div class="stat-content">
+                <span class="stat-value">{{ stats().inProgress }}</span>
+                <span class="stat-label">In Progress</span>
+            </div>
+            <div class="stat-icon">🔧</div>
+            <div class="stat-trend">Active now</div>
+        </div>
+        <div class="stat-card stat-resolved">
+            <div class="stat-content">
+                <span class="stat-value">{{ stats().resolved }}</span>
+                <span class="stat-label">Resolved</span>
+            </div>
+            <div class="stat-icon">✅</div>
+            <div class="stat-trend up">+8% this week</div>
+        </div>
+        <div class="stat-card stat-total">
+            <div class="stat-content">
+                <span class="stat-value">{{ stats().total }}</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat-icon">📋</div>
+            <div class="stat-trend">All time</div>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="controls-bar animate-fade-in-up delay-200">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search by tracking number, title, or location..."
+                (input)="onSearch($event)" />
+        </div>
+        <div class="filter-chips">
+            @for (filter of statusFilters; track filter.value) {
+            <button class="filter-chip" [class.active]="activeFilter() === filter.value" [class]="filter.color"
+                (click)="setFilter(filter.value)">
+                {{ filter.label }}
+            </button>
+            }
+        </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="table-container card animate-fade-in-up delay-300">
+        @if (isLoading()) {
+        <div class="loading-state">
+            <app-loading-spinner message="Loading complaints..."></app-loading-spinner>
+        </div>
+        } @else if (filteredComplaints.length === 0) {
+        <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <h3>No complaints found</h3>
+            <p>Try adjusting your filters or search term</p>
+        </div>
+        } @else {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tracking #</th>
+                    <th>Category</th>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (complaint of filteredComplaints; track complaint.id) {
+                <tr class="table-row">
+                    <td>
+                        <span class="tracking-cell">#{{ complaint.trackingNumber }}</span>
+                    </td>
+                    <td>
+                        <div class="category-cell">
+                            <span class="cat-icon">{{ categoryIcons[complaint.category] }}</span>
+                            <span class="cat-label">{{ categoryLabels[complaint.category] }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="title-cell">{{ complaint.title }}</span>
+                    </td>
+                    <td>
+                        <span class="location-cell">📍 {{ complaint.location | slice:0:30 }}...</span>
+                    </td>
+                    <td>
+                        <span class="badge" [class]="complaint.status | status:'class'">
+                            {{ complaint.status | status:'label' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="date-cell">{{ formatDate(complaint.createdAt) }}</span>
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <a [routerLink]="['/admin/complaint', complaint.id]" class="action-btn view"
+                                title="View Details">
+                                👁️
+                            </a>
+                            @if (complaint.status === 'PENDING') {
+                            <a [routerLink]="['/admin/assign', complaint.id]" class="action-btn assign"
+                                title="Assign Technician">
+                                👷
+                            </a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        }
+    </div>
+</div>

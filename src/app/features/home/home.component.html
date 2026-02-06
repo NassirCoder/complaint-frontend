@@ -1,0 +1,81 @@
+<div class="home-page">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <div class="hero-gradient"></div>
+            <div class="hero-grid"></div>
+            <div class="hero-orbs">
+                <div class="orb orb-1"></div>
+                <div class="orb orb-2"></div>
+            </div>
+        </div>
+
+        <div class="hero-content container">
+            <div class="hero-text animate-fade-in">
+                <span class="hero-badge">⚡ Staff Portal</span>
+                <h1 class="hero-title">
+                    Electricity Complaint
+                    <span class="gradient-text">Management System</span>
+                </h1>
+                <p class="hero-description">
+                    Portal ya wafanyakazi wa TANESCO kusimamia malalamiko ya wateja.
+                    Login na role yako kuendelea.
+                </p>
+                <div class="hero-actions">
+                    <a routerLink="/login" class="btn btn-primary btn-lg">
+                        <span>Login</span>
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-visual animate-fade-in-up delay-200">
+                <div class="role-cards">
+                    @for (role of roles; track role.title) {
+                    <a [routerLink]="role.route" class="role-card">
+                        <span class="role-icon">{{ role.icon }}</span>
+                        <h3 class="role-title">{{ role.title }}</h3>
+                        <p class="role-desc">{{ role.description }}</p>
+                    </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header animate-fade-in">
+                <span class="section-badge">Features</span>
+                <h2 class="section-title">System Capabilities</h2>
+            </div>
+
+            <div class="features-grid">
+                @for (feature of features; track feature.title; let i = $index) {
+                <div class="feature-card card animate-fade-in-up" [style.animation-delay]="(i * 100) + 'ms'">
+                    <span class="feature-icon">{{ feature.icon }}</span>
+                    <h3 class="feature-title">{{ feature.title }}</h3>
+                    <p class="feature-description">{{ feature.description }}</p>
+                </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="info-section">
+        <div class="container">
+            <div class="info-card card animate-fade-in">
+                <div class="info-content">
+                    <h2>📱 Mobile App kwa Wananchi</h2>
+                    <p>
+                        Wananchi wanatumia Flutter Mobile App kuwasilisha malalamiko yao.
+                        Pakua app kwenye Google Play au App Store.
+                    </p>
+                </div>
+                <div class="info-icon">📱</div>
+            </div>
+        </div>
+    </section>
+</div>

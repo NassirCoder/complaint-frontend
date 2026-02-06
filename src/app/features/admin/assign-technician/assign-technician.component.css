@@ -1,0 +1,209 @@
+.assign-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4);
+}
+
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+}
+
+/* Header */
+.page-header {
+    margin-bottom: var(--space-6);
+}
+
+.back-link {
+    display: inline-block;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    margin-bottom: var(--space-4);
+}
+
+.back-link:hover {
+    color: var(--color-primary-light);
+}
+
+.page-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-2xl);
+}
+
+.title-icon {
+    font-size: 1.8rem;
+}
+
+/* Complaint Summary */
+.complaint-summary {
+    padding: var(--space-5);
+    margin-bottom: var(--space-6);
+}
+
+.summary-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.tracking {
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-primary-light);
+}
+
+.category {
+    font-size: var(--text-xs);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface-1);
+    border-radius: var(--radius-md);
+}
+
+.summary-title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+}
+
+.summary-location {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+/* Technicians Section */
+.technicians-section {
+    margin-bottom: var(--space-6);
+}
+
+.section-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+}
+
+.technicians-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.technician-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg-glass);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--transition-base);
+}
+
+.technician-card:hover {
+    border-color: var(--color-primary);
+    background: var(--color-surface-1);
+}
+
+.technician-card.selected {
+    border-color: var(--color-primary);
+    background: var(--color-info-bg);
+    box-shadow: var(--shadow-glow-primary);
+}
+
+.tech-avatar {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    background: var(--color-surface-1);
+    border-radius: 50%;
+}
+
+.tech-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tech-name {
+    font-size: var(--text-base);
+    font-weight: 600;
+}
+
+.tech-email {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+.tech-stats {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-1);
+}
+
+.tech-rating,
+.tech-tasks {
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+}
+
+.tech-check {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--color-primary);
+    color: white;
+    border-radius: 50%;
+}
+
+/* Action Section */
+.action-section {
+    margin-top: var(--space-6);
+}
+
+.w-full {
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .technician-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .tech-stats {
+        justify-content: center;
+    }
+
+    .tech-check {
+        position: absolute;
+        top: var(--space-3);
+        right: var(--space-3);
+    }
+}

@@ -1,0 +1,210 @@
+<div class="auth-page">
+    <!-- Animated Background -->
+    <div class="auth-background">
+        <div class="bg-gradient"></div>
+        <div class="bg-grid"></div>
+        <div class="electric-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+    </div>
+
+    <div class="register-container">
+        <!-- Header -->
+        <div class="register-header animate-fade-in">
+            <a routerLink="/" class="brand-link">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">PowerTrack</span>
+            </a>
+        </div>
+
+        <div class="register-card card animate-fade-in-up delay-200">
+            <!-- Progress Steps -->
+            <div class="progress-steps">
+                <div class="step" [class.active]="currentStep() >= 1" [class.completed]="currentStep() > 1">
+                    <div class="step-number">
+                        @if (currentStep() > 1) { ✓ } @else { 1 }
+                    </div>
+                    <span class="step-label">Choose Role</span>
+                </div>
+                <div class="step-line" [class.active]="currentStep() > 1"></div>
+                <div class="step" [class.active]="currentStep() >= 2">
+                    <div class="step-number">2</div>
+                    <span class="step-label">Account Details</span>
+                </div>
+            </div>
+
+            <!-- Step 1: Role Selection -->
+            @if (currentStep() === 1) {
+            <div class="step-content animate-fade-in">
+                <div class="step-header">
+                    <h2>Choose Your Role</h2>
+                    <p>Select how you will use PowerTrack</p>
+                </div>
+
+                <div class="role-cards">
+                    @for (role of roles; track role.value) {
+                    <button type="button" class="role-card" [class.selected]="selectedRole() === role.value"
+                        (click)="selectRole(role.value)">
+                        <span class="role-icon">{{ role.icon }}</span>
+                        <h3 class="role-title">{{ role.label }}</h3>
+                        <p class="role-description">{{ role.description }}</p>
+                        <span class="role-check">
+                            @if (selectedRole() === role.value) { ✓ }
+                        </span>
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+
+            <!-- Step 2: Account Details -->
+            @if (currentStep() === 2) {
+            <div class="step-content animate-fade-in">
+                <div class="step-header">
+                    <h2>Create Your Account</h2>
+                    <p>Fill in your details to get started</p>
+                </div>
+
+                <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+                    <!-- Name Fields -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input type="text" id="firstName" formControlName="firstName" class="form-input"
+                                [class.error]="firstNameControl?.invalid && firstNameControl?.touched"
+                                placeholder="John" />
+                            @if (firstNameControl?.invalid && firstNameControl?.touched) {
+                            <span class="form-error">First name is required</span>
+                            }
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input type="text" id="lastName" formControlName="lastName" class="form-input"
+                                [class.error]="lastNameControl?.invalid && lastNameControl?.touched"
+                                placeholder="Doe" />
+                            @if (lastNameControl?.invalid && lastNameControl?.touched) {
+                            <span class="form-error">Last name is required</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" formControlName="email" class="form-input"
+                            [class.error]="emailControl?.invalid && emailControl?.touched"
+                            placeholder="john.doe@example.com" />
+                        @if (emailControl?.invalid && emailControl?.touched) {
+                        <span class="form-error">
+                            @if (emailControl?.errors?.['required']) {
+                            Email is required
+                            } @else if (emailControl?.errors?.['email']) {
+                            Please enter a valid email
+                            }
+                        </span>
+                        }
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone Number <span
+                                class="optional">(Optional)</span></label>
+                        <input type="tel" id="phone" formControlName="phone" class="form-input"
+                            [class.error]="phoneControl?.invalid && phoneControl?.touched"
+                            placeholder="+255 XXX XXX XXX" />
+                        @if (phoneControl?.invalid && phoneControl?.touched) {
+                        <span class="form-error">Please enter a valid phone number</span>
+                        }
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-wrapper">
+                            <input [type]="showPassword() ? 'text' : 'password'" id="password"
+                                formControlName="password" class="form-input"
+                                [class.error]="passwordControl?.invalid && passwordControl?.touched"
+                                placeholder="Create a strong password" />
+                            <button type="button" class="toggle-password"
+                                (click)="togglePasswordVisibility('password')">
+                                {{ showPassword() ? '🙈' : '👁️' }}
+                            </button>
+                        </div>
+
+                        <!-- Password Strength -->
+                        @if (passwordControl?.value) {
+                        <div class="password-strength">
+                            <div class="strength-bar">
+                                <div class="strength-fill {{ getPasswordStrength().class }}"
+                                    [style.width.%]="(getPasswordStrength().strength / 5) * 100"></div>
+                            </div>
+                            <span class="strength-label {{ getPasswordStrength().class }}">
+                                {{ getPasswordStrength().label }}
+                            </span>
+                        </div>
+                        }
+
+                        @if (passwordControl?.invalid && passwordControl?.touched) {
+                        <span class="form-error">Password must be at least 8 characters</span>
+                        }
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input [type]="showConfirmPassword() ? 'text' : 'password'" id="confirmPassword"
+                                formControlName="confirmPassword" class="form-input"
+                                [class.error]="(confirmPasswordControl?.touched && registerForm.hasError('passwordMismatch'))"
+                                placeholder="Confirm your password" />
+                            <button type="button" class="toggle-password" (click)="togglePasswordVisibility('confirm')">
+                                {{ showConfirmPassword() ? '🙈' : '👁️' }}
+                            </button>
+                        </div>
+                        @if (confirmPasswordControl?.touched && registerForm.hasError('passwordMismatch')) {
+                        <span class="form-error">Passwords do not match</span>
+                        }
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="form-group">
+                        <label class="form-check terms-check">
+                            <input type="checkbox" formControlName="agreeTerms" class="form-check-input" />
+                            <span class="form-check-label">
+                                I agree to the <a routerLink="/terms" target="_blank">Terms of Service</a>
+                                and <a routerLink="/privacy" target="_blank">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-ghost" (click)="goToStep(1)">
+                            ← Back
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg"
+                            [disabled]="isLoading() || registerForm.invalid">
+                            @if (isLoading()) {
+                            <span class="btn-spinner"></span>
+                            <span>Creating Account...</span>
+                            } @else {
+                            <span>Create Account</span>
+                            <span>→</span>
+                            }
+                        </button>
+                    </div>
+                </form>
+            </div>
+            }
+
+            <!-- Login Link -->
+            <div class="auth-footer">
+                <p>Already have an account?</p>
+                <a routerLink="/login" class="login-link">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>

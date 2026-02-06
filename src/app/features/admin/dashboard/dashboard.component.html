@@ -1,0 +1,196 @@
+<div class="dashboard">
+    <!-- Header -->
+    <div class="dashboard-header animate-fade-in">
+        <div class="header-content">
+            <h1 class="page-title">
+                <span class="title-icon">📊</span>
+                Admin Dashboard
+            </h1>
+            <p class="page-subtitle">Karibu! Simamia malalamiko yote ya umeme</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-ghost" (click)="loadDashboardData()">
+                <span>🔄</span>
+                <span>Refresh</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Overview Cards -->
+    <div class="stats-grid animate-fade-in-up delay-100">
+        <!-- Pending Complaints -->
+        <div class="stat-card stat-pending">
+            <div class="stat-icon-bg">
+                <span class="stat-icon">⏳</span>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ complaintStats().pending }}</span>
+                <span class="stat-label">Pending</span>
+                <span class="stat-desc">Awaiting assignment</span>
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="stat-card stat-progress">
+            <div class="stat-icon-bg">
+                <span class="stat-icon">🔧</span>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ complaintStats().inProgress }}</span>
+                <span class="stat-label">In Progress</span>
+                <span class="stat-desc">Being worked on</span>
+            </div>
+        </div>
+
+        <!-- Resolved -->
+        <div class="stat-card stat-resolved">
+            <div class="stat-icon-bg">
+                <span class="stat-icon">✅</span>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ complaintStats().resolved }}</span>
+                <span class="stat-label">Resolved</span>
+                <span class="stat-desc">Completed tasks</span>
+            </div>
+        </div>
+
+        <!-- Total -->
+        <div class="stat-card stat-total">
+            <div class="stat-icon-bg">
+                <span class="stat-icon">📋</span>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ complaintStats().total }}</span>
+                <span class="stat-label">Total</span>
+                <span class="stat-desc">All complaints</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions animate-fade-in-up delay-200">
+        <h3 class="section-title">Quick Actions</h3>
+        <div class="actions-grid">
+            <a routerLink="/admin/complaints" class="action-card">
+                <span class="action-icon">📋</span>
+                <span class="action-label">View All Complaints</span>
+            </a>
+            <a routerLink="/admin/technicians" class="action-card">
+                <span class="action-icon">👥</span>
+                <span class="action-label">Manage Technicians</span>
+            </a>
+            <a routerLink="/admin/reports" class="action-card">
+                <span class="action-icon">📈</span>
+                <span class="action-label">View Reports</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Pending Assignments -->
+        <div class="dashboard-card card animate-fade-in-up delay-300">
+            <div class="card-header">
+                <h3>
+                    <span>🔔</span>
+                    Pending Assignments
+                </h3>
+                <a routerLink="/admin/complaints" [queryParams]="{status: 'PENDING'}" class="view-all">View All</a>
+            </div>
+            <div class="card-body">
+                @if (pendingAssignments().length === 0) {
+                <div class="empty-state">
+                    <span class="empty-icon">✅</span>
+                    <p>All complaints have been assigned!</p>
+                </div>
+                } @else {
+                <div class="complaint-list">
+                    @for (complaint of pendingAssignments(); track complaint.id) {
+                    <div class="complaint-item">
+                        <div class="complaint-info">
+                            <span class="complaint-id">#{{ complaint.trackingNumber }}</span>
+                            <span class="complaint-title">{{ complaint.title }}</span>
+                            <span class="complaint-location">📍 {{ complaint.location }}</span>
+                        </div>
+                        <a [routerLink]="['/admin/assign', complaint.id]" class="btn btn-sm btn-primary">
+                            Assign
+                        </a>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dashboard-card card animate-fade-in-up delay-400">
+            <div class="card-header">
+                <h3>
+                    <span>📋</span>
+                    Recent Complaints
+                </h3>
+                <a routerLink="/admin/complaints" class="view-all">View All</a>
+            </div>
+            <div class="card-body">
+                @if (isLoading()) {
+                <div class="loading-state">
+                    <app-loading-spinner size="small"></app-loading-spinner>
+                </div>
+                } @else {
+                <div class="activity-list">
+                    @for (complaint of recentComplaints(); track complaint.id) {
+                    <a [routerLink]="['/admin/complaint', complaint.id]" class="activity-item">
+                        <div class="activity-icon {{ complaint.status | lowercase }}">
+                            @switch (complaint.status) {
+                            @case ('PENDING') { ⏳ }
+                            @case ('ASSIGNED') { 👷 }
+                            @case ('IN_PROGRESS') { 🔧 }
+                            @case ('RESOLVED') { ✅ }
+                            @default { 📋 }
+                            }
+                        </div>
+                        <div class="activity-details">
+                            <span class="activity-title">{{ complaint.title }}</span>
+                            <span class="activity-meta">{{ getTimeAgo(complaint.createdAt) }} • {{ complaint.category
+                                }}</span>
+                        </div>
+                        <span class="badge badge-{{ complaint.status | lowercase }}">
+                            {{ complaint.status | lowercase }}
+                        </span>
+                    </a>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Overview -->
+    <div class="performance-section card animate-fade-in-up delay-500">
+        <div class="card-header">
+            <h3>
+                <span>👷</span>
+                Task Overview
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="task-stats-grid">
+                <div class="task-stat">
+                    <div class="task-stat-value">{{ taskStats().pending }}</div>
+                    <div class="task-stat-label">Pending Tasks</div>
+                </div>
+                <div class="task-stat">
+                    <div class="task-stat-value">{{ taskStats().inProgress }}</div>
+                    <div class="task-stat-label">In Progress</div>
+                </div>
+                <div class="task-stat">
+                    <div class="task-stat-value">{{ taskStats().completed }}</div>
+                    <div class="task-stat-label">Completed</div>
+                </div>
+                <div class="task-stat">
+                    <div class="task-stat-value">{{ taskStats().total }}</div>
+                    <div class="task-stat-label">Total Tasks</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+<div class="tasks-page">
+    <!-- Header -->
+    <div class="page-header animate-fade-in">
+        <div class="header-content">
+            <h1 class="page-title">
+                <span class="title-icon">🔧</span>
+                My Tasks
+            </h1>
+            <p class="page-subtitle">Simamia kazi zako zilizopewa</p>
+        </div>
+        <button class="btn btn-ghost" (click)="loadTasks()">
+            <span>🔄</span>
+            <span>Refresh</span>
+        </button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid animate-fade-in-up delay-100">
+        <div class="stat-card stat-pending">
+            <div class="stat-icon">📌</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+        </div>
+        <div class="stat-card stat-progress">
+            <div class="stat-icon">🔧</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().inProgress }}</span>
+                <span class="stat-label">In Progress</span>
+            </div>
+        </div>
+        <div class="stat-card stat-completed">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().completed }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+        </div>
+        <div class="stat-card stat-total">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats().total }}</span>
+                <span class="stat-label">Total</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs animate-fade-in-up delay-200">
+        @for (filter of filters; track filter.value) {
+        <button type="button" class="filter-tab" [class.active]="activeFilter() === filter.value"
+            (click)="setFilter(filter.value)">
+            <span class="filter-icon">{{ filter.icon }}</span>
+            <span class="filter-label">{{ filter.label }}</span>
+        </button>
+        }
+    </div>
+
+    <!-- Tasks List -->
+    <div class="tasks-section animate-fade-in-up delay-300">
+        @if (isLoading()) {
+        <div class="loading-state">
+            <app-loading-spinner message="Loading tasks..."></app-loading-spinner>
+        </div>
+        } @else if (filteredTasks.length === 0) {
+        <div class="empty-state card">
+            <span class="empty-icon">📭</span>
+            <h3>No tasks found</h3>
+            <p>No tasks match your current filter.</p>
+        </div>
+        } @else {
+        <div class="tasks-list">
+            @for (task of filteredTasks; track task.id; let i = $index) {
+            <div class="task-card card" [style.animation-delay]="(i * 50) + 'ms'">
+                <div class="task-header">
+                    <div class="task-priority {{ getPriorityClass(task.priority) }}">
+                        {{ task.priority }}
+                    </div>
+                    <span class="badge" [class]="task.status | status:'class'">
+                        {{ task.status | status:'label' }}
+                    </span>
+                </div>
+
+                <div class="task-body">
+                    <h3 class="task-title">{{ task.complaint?.title }}</h3>
+                    <p class="task-description">{{ task.complaint?.description | slice:0:150 }}...</p>
+
+                    <div class="task-meta">
+                        <div class="meta-item">
+                            <span class="meta-icon">📍</span>
+                            <span>{{ task.complaint?.location }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-icon">📅</span>
+                            <span>Assigned {{ getTimeAgo(task.createdAt) }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-icon">🏷️</span>
+                            <span>{{ task.complaint?.category }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-footer">
+                    <a [routerLink]="['/technician/task', task.id]" class="btn btn-ghost btn-sm">
+                        View Details
+                    </a>
+
+                    @if (task.status === 'PENDING') {
+                    <button class="btn btn-primary btn-sm" (click)="startTask(task.id)">
+                        <span>▶️</span>
+                        <span>Start Work</span>
+                    </button>
+                    } @else if (task.status === 'IN_PROGRESS') {
+                    <button class="btn btn-success btn-sm" (click)="completeTask(task.id)">
+                        <span>✅</span>
+                        <span>Mark Complete</span>
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+        }
+    </div>
+</div>

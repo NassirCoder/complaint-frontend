@@ -1,0 +1,183 @@
+<div class="task-detail-page">
+    @if (isLoading()) {
+    <div class="loading-container">
+        <app-loading-spinner message="Loading task details..."></app-loading-spinner>
+    </div>
+    } @else if (task(); as t) {
+    <!-- Header -->
+    <div class="page-header animate-fade-in">
+        <a routerLink="/technician/tasks" class="back-link">
+            ← Back to Tasks
+        </a>
+        <div class="header-content">
+            <div class="header-left">
+                <div class="task-priority {{ getPriorityClass(t.priority) }}">
+                    {{ t.priority }} Priority
+                </div>
+                <h1 class="page-title">{{ t.complaint?.title }}</h1>
+                <span class="badge badge-lg" [class]="t.status | status:'class'">
+                    {{ t.status | status:'label' }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Main Info -->
+        <div class="main-section animate-fade-in-up delay-200">
+            <!-- Complaint Details Card -->
+            <div class="detail-card card">
+                <div class="card-header">
+                    <h3>📋 Complaint Details</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-group">
+                        <label>Tracking Number</label>
+                        <span class="tracking-number">#{{ t.complaint?.trackingNumber }}</span>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Description</label>
+                        <p class="description">{{ t.complaint?.description }}</p>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-group">
+                            <label>Category</label>
+                            <span>{{ t.complaint?.category }}</span>
+                        </div>
+                        <div class="info-group">
+                            <label>Submitted</label>
+                            <span>{{ formatDate(t.complaint?.createdAt) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="info-group">
+                        <label>📍 Location</label>
+                        <span class="location">{{ t.complaint?.location }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes & Update -->
+            @if (t.status !== 'COMPLETED') {
+            <div class="detail-card card">
+                <div class="card-header">
+                    <h3>📝 Work Notes</h3>
+                </div>
+                <div class="card-body">
+                    <form [formGroup]="remarksForm">
+                        <div class="form-group">
+                            <label for="remarks" class="form-label">Work Notes (Optional)</label>
+                            <textarea id="remarks" formControlName="remarks" class="form-textarea"
+                                placeholder="Add notes about the work done, issues found, parts replaced, etc..."
+                                rows="4"></textarea>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            }
+
+            <!-- Actions -->
+            <div class="action-buttons">
+                @if (t.status === 'PENDING') {
+                <button class="btn btn-primary btn-lg w-full" (click)="startTask()" [disabled]="isUpdating()">
+                    @if (isUpdating()) {
+                    <span class="btn-spinner"></span>
+                    } @else {
+                    <span>▶️</span>
+                    }
+                    <span>Start Working</span>
+                </button>
+                } @else if (t.status === 'IN_PROGRESS') {
+                <button class="btn btn-success btn-lg w-full" (click)="completeTask()" [disabled]="isUpdating()">
+                    @if (isUpdating()) {
+                    <span class="btn-spinner"></span>
+                    } @else {
+                    <span>✅</span>
+                    }
+                    <span>Mark as Completed</span>
+                </button>
+                } @else if (t.status === 'COMPLETED') {
+                <div class="completed-banner">
+                    <span class="completed-icon">🎉</span>
+                    <div class="completed-text">
+                        <strong>Task Completed!</strong>
+                        <span>Thank you for your excellent work</span>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar-section animate-fade-in-up delay-300">
+            <!-- Timeline -->
+            <div class="detail-card card">
+                <div class="card-header">
+                    <h3>📅 Timeline</h3>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-title">Task Created</span>
+                                <span class="timeline-date">{{ formatDate(t.createdAt) }}</span>
+                            </div>
+                        </div>
+
+                        @if (t.startedAt) {
+                        <div class="timeline-item completed">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-title">Work Started</span>
+                                <span class="timeline-date">{{ formatDate(t.startedAt) }}</span>
+                            </div>
+                        </div>
+                        }
+
+                        @if (t.completedAt) {
+                        <div class="timeline-item completed">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-title">Completed</span>
+                                <span class="timeline-date">{{ formatDate(t.completedAt) }}</span>
+                            </div>
+                        </div>
+                        }
+
+                        @if (!t.completedAt) {
+                        <div class="timeline-item pending">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-title">{{ t.status === 'PENDING' ? 'Awaiting Start' : 'Awaiting
+                                    Completion' }}</span>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Citizen Info -->
+            <div class="detail-card card">
+                <div class="card-header">
+                    <h3>👤 Citizen</h3>
+                </div>
+                <div class="card-body">
+                    <div class="citizen-info">
+                        <div class="citizen-avatar">👤</div>
+                        <div class="citizen-details">
+                            <span class="citizen-name">
+                                {{ t.complaint?.citizen?.firstName }} {{ t.complaint?.citizen?.lastName }}
+                            </span>
+                            <span class="citizen-contact">{{ t.complaint?.citizen?.email }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,94 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Logo -->
+        <a routerLink="/" class="navbar-brand">
+            <span class="brand-icon">⚡</span>
+            <span class="brand-text">PowerTrack</span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <div class="navbar-menu" [class.active]="isMenuOpen()">
+            @if (isAuthenticated()) {
+            @if (isAdmin()) {
+            <!-- Admin Links -->
+            <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a routerLink="/admin/complaints" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">📋</span>
+                <span>Complaints</span>
+            </a>
+            <a routerLink="/admin/technicians" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">👥</span>
+                <span>Technicians</span>
+            </a>
+            <a routerLink="/admin/reports" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">📈</span>
+                <span>Reports</span>
+            </a>
+            }
+
+            @if (isTechnician()) {
+            <!-- Technician Links -->
+            <a routerLink="/technician/tasks" routerLinkActive="active" class="nav-link">
+                <span class="nav-icon">🔧</span>
+                <span>My Tasks</span>
+            </a>
+            }
+            }
+        </div>
+
+        <!-- Right Side Actions -->
+        <div class="navbar-actions">
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" (click)="toggleTheme()"
+                [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+                {{ isDarkMode() ? '☀️' : '🌙' }}
+            </button>
+
+            @if (isAuthenticated()) {
+            <!-- Profile Dropdown -->
+            <div class="profile-wrapper">
+                <button class="profile-trigger" (click)="toggleProfile()">
+                    <span class="profile-avatar">
+                        {{ currentUser()?.firstName?.charAt(0) }}{{ currentUser()?.lastName?.charAt(0) }}
+                    </span>
+                    <span class="profile-name">{{ currentUser()?.firstName }}</span>
+                    <span class="profile-arrow" [class.open]="isProfileOpen()">▼</span>
+                </button>
+
+                @if (isProfileOpen()) {
+                <div class="profile-dropdown">
+                    <div class="dropdown-header">
+                        <span class="dropdown-name">{{ currentUser()?.firstName }} {{ currentUser()?.lastName }}</span>
+                        <span class="dropdown-email">{{ currentUser()?.email }}</span>
+                        <span class="dropdown-role">{{ currentUser()?.role }}</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item logout" (click)="logout()">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </button>
+                </div>
+                }
+            </div>
+            } @else {
+            <!-- Login Button -->
+            <a routerLink="/login" class="btn btn-primary btn-sm">
+                Login
+            </a>
+            }
+
+            <!-- Mobile Menu Toggle -->
+            <button class="menu-toggle" (click)="toggleMenu()"
+                [attr.aria-label]="isMenuOpen() ? 'Close menu' : 'Open menu'">
+                <span class="menu-icon" [class.open]="isMenuOpen()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+        </div>
+    </div>
+</nav>
